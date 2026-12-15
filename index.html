@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kamus Arab–Indonesia</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E9EFEE;--surface:#fff;--ink:#0F2F2D;--muted:#58726F;--accent:#1B6B64;--accent-ink:#fff;--line:#CBD8D6;--warn:#8A5A00}
+@media (prefers-color-scheme:dark){:root{--bg:#0C1D1C;--surface:#132B29;--ink:#E6F0EE;--muted:#93B0AC;--accent:#5FC2B6;--accent-ink:#06201D;--line:#25423F;--warn:#E8B64C}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Figtree',system-ui,'Segoe UI',sans-serif;line-height:1.5}
+.wrap{max-width:820px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{margin:0 0 20px;color:var(--muted)}
+.ar{font-family:'Amiri','Noto Naskh Arabic','Traditional Arabic',serif;direction:rtl}
+form{display:flex;gap:8px}
+.field{flex:1;display:flex;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:0 14px}
+.field{transition:border-color .15s,box-shadow .15s}
+.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+.field input:focus,.field input:focus-visible{outline:0;box-shadow:none}
+input[type=search]::-webkit-search-cancel-button{cursor:pointer}
+input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:1.25rem;padding:14px 4px}
+button.go{border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;padding:0 22px;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.status{margin:16px 0 8px;color:var(--muted);min-height:1.5em}
+.status.err{color:var(--warn)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-bottom:16px}
+.card h2{font-size:.95rem;margin:0 0 8px;color:var(--muted);font-weight:500}
+.big{font-size:2.6rem;line-height:1.4;color:var(--accent);margin:0}
+.big.id{font-family:inherit;direction:ltr;font-size:1.5rem;font-weight:700}
+.latin{font-style:italic;color:var(--muted);margin:2px 0 10px}
+.src{display:inline-block;font-size:.85rem;border:1px solid var(--line);border-radius:6px;padding:1px 10px;color:var(--muted)}
+ul{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+li{border-bottom:1px solid var(--line)}
+li:last-child{border-bottom:0}
+li button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:12px 20px;cursor:pointer;align-items:center}
+li button:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+li button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+li .a{font-size:1.5rem;line-height:1.5}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted)}
+.pager button{font:inherit;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 16px;border-radius:8px;cursor:pointer}
+.pager button:disabled{opacity:.4;cursor:default}
+.ref{margin-top:32px;font-size:.9rem;color:var(--muted)}
+.ref h3{font-size:1rem;color:var(--ink);margin:0 0 6px}
+.ref p{margin:0 0 6px}
+@media (max-width:560px){li button{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Kamus Arab–Indonesia</h1>
+  <p class="sub">Ketik kata Indonesia atau Arab. Arah terjemahan dikenali otomatis dari huruf yang diketik.</p>
+
+  <form id="f" role="search">
+    <div class="field"><input id="q" dir="auto" autocomplete="off" placeholder="Contoh: makan, rumah, كتاب" aria-label="Cari kata"></div>
+    <button class="go" type="submit">Cari</button>
+  </form>
+
+  <div class="status" id="status" aria-live="polite"></div>
+  <div id="hasil"></div>
+  <div class="pager" id="pager" hidden>
+    <button id="prev" type="button">Sebelumnya</button><span id="pg"></span><button id="next" type="button">Berikutnya</button>
+  </div>
+
+  <section class="ref">
+    <h3>Rujukan</h3>
+    <p>Munawwir, Ahmad Warson, dan Muhammad Fairuz. <em>Kamus Al-Munawwir Indonesia–Arab Terlengkap</em>. Isi kamus diakses melalui Qaamus.com (Javakedaton Indonesia Digital), yang menulis ulang data dari kamus tersebut.</p>
+    <p>Pengelola Qaamus.com menyatakan datanya untuk keperluan pendidikan dan tidak menjamin kebenarannya. Periksa kembali ke buku asli.</p>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const AR = /[\u0600-\u06FF]/;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let kini = {q:'', hal:1, total:1};
+
+async function cari(q, hal = 1){
+  q = q.trim();
+  if(!q) return;
+  kini = {q, hal, total:1};
+  $('q').value = q;
+  $('status').className = 'status';
+  $('status').textContent = 'Mencari…';
+  $('hasil').innerHTML = '';
+  $('pager').hidden = true;
+  try{
+    const r = await fetch('/api/cari?q=' + encodeURIComponent(q) + '&hal=' + hal);
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error || 'Terjadi kesalahan.');
+    tampil(d);
+  }catch(e){
+    $('status').className = 'status err';
+    $('status').textContent = e.message + ' Pastikan server berjalan (python server.py).';
+  }
+}
+
+function tampil(d){
+  const ada = d.tepat || d.terkait.length;
+  if(!ada){
+    $('status').textContent = 'Kata “' + d.q + '” tidak ditemukan. Coba ejaan lain atau bentuk dasar katanya.';
+    return;
+  }
+  $('status').textContent = '';
+  let html = '';
+  if(d.tepat){
+    const t = d.tepat, arab = AR.test(t.teks);
+    html += '<div class="card"><h2>Terjemah yang tepat untuk “' + esc(d.q) + '”</h2>'
+      + '<p class="big ' + (arab ? 'ar' : 'id') + '"' + (arab ? ' lang="ar"' : '') + '>' + esc(t.teks) + '</p>'
+      + (t.latin ? '<p class="latin">' + esc(t.latin) + '</p>' : '')
+      + (t.sumber ? '<span class="src">' + esc(t.sumber) + (t.halaman ? ', hlm. ' + esc(t.halaman) : '') + ' · via Qaamus.com</span>' : '')
+      + '</div>';
+  }
+  if(d.terkait.length){
+    html += '<ul>' + d.terkait.map(x =>
+      '<li><button type="button" data-q="' + esc(AR.test(x.id) ? x.id : x.id) + '">'
+      + '<span>' + esc(x.id) + '</span><span class="a ar" lang="ar">' + esc(x.ar) + '</span></button></li>').join('') + '</ul>';
+  }
+  $('hasil').innerHTML = html;
+  kini.total = d.total_halaman || 1;
+  $('pager').hidden = kini.total <= 1;
+  $('pg').textContent = 'Halaman ' + d.hal + ' dari ' + kini.total;
+  $('prev').disabled = d.hal <= 1;
+  $('next').disabled = d.hal >= kini.total;
+}
+
+$('f').addEventListener('submit', e => { e.preventDefault(); cari($('q').value); });
+$('prev').addEventListener('click', () => cari(kini.q, kini.hal - 1));
+$('next').addEventListener('click', () => cari(kini.q, kini.hal + 1));
+$('hasil').addEventListener('click', e => {
+  const b = e.target.closest('button[data-q]');
+  if(b) cari(b.dataset.q);
+});
+</script>
+</body>
+</html>
