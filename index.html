@@ -44,6 +44,17 @@ li .a{font-size:1.5rem;line-height:1.5}
 .ref{margin-top:32px;font-size:.9rem;color:var(--muted)}
 .ref h3{font-size:1rem;color:var(--ink);margin:0 0 6px}
 .ref p{margin:0 0 6px}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button,.vbar button,.buka{font:inherit;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 16px;border-radius:999px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.buka{margin-left:8px;font-size:.85rem;padding:2px 12px}
+.vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.vbar select,.vbar input{font:inherit;padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.vbar input{width:84px}
+.vbar label{color:var(--muted);font-size:.9rem}
+#kanvas-wrap{overflow:auto;max-height:80vh;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+#kanvas{max-width:none;background:#fff}
 @media (max-width:560px){li button{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
@@ -52,6 +63,12 @@ li .a{font-size:1.5rem;line-height:1.5}
   <h1>Kamus Arab–Indonesia</h1>
   <p class="sub">Ketik kata Indonesia atau Arab. Arah terjemahan dikenali otomatis dari huruf yang diketik.</p>
 
+  <div class="tabs">
+    <button type="button" data-tab="cari" aria-pressed="true">Pencarian</button>
+    <button type="button" data-tab="baca" aria-pressed="false">Baca halaman kamus</button>
+  </div>
+
+  <div id="tab-cari">
   <form id="f" role="search">
     <div class="field"><input id="q" dir="auto" autocomplete="off" placeholder="Contoh: makan, rumah, كتاب" aria-label="Cari kata"></div>
     <button class="go" type="submit">Cari</button>
@@ -63,6 +80,30 @@ li .a{font-size:1.5rem;line-height:1.5}
     <button id="prev" type="button">Sebelumnya</button><span id="pg"></span><button id="next" type="button">Berikutnya</button>
   </div>
 
+  </div>
+
+  <section id="tab-baca" hidden>
+    <div class="vbar">
+      <select id="jenis" aria-label="Pilih kamus">
+        <option value="indonesia-arab">Kamus Indonesia–Arab</option>
+        <option value="arab-indonesia">Kamus Arab–Indonesia</option>
+      </select>
+      <span id="kontrol" style="display:contents">
+      <button type="button" id="vprev">‹ Sebelumnya</button>
+      <label>Hlm. buku <input id="hal" type="number" min="1" value="1"></label>
+      <button type="button" id="vnext">Berikutnya ›</button>
+      <button type="button" id="zout" aria-label="Perkecil">−</button>
+      <button type="button" id="zin" aria-label="Perbesar">+</button>
+      <label title="Halaman PDF = halaman buku + selisih">Selisih <input id="off" type="number" value="0"></label>
+      </span>
+    </div>
+    <div class="status" id="vmsg" aria-live="polite"></div>
+    <iframe id="drive" title="PDF Kamus Al-Munawwir" hidden allow="fullscreen"
+      style="width:100%;height:80vh;border:1px solid var(--line);border-radius:12px;background:var(--surface)"></iframe>
+    <div id="kanvas-wrap"><canvas id="kanvas"></canvas></div>
+    <div class="pager"><span id="vinfo"></span></div>
+  </section>
+
   <section class="ref">
     <h3>Rujukan</h3>
     <p>Munawwir, Ahmad Warson, dan Muhammad Fairuz. <em>Kamus Al-Munawwir Indonesia–Arab Terlengkap</em>. Isi kamus diakses melalui Qaamus.com (Javakedaton Indonesia Digital), yang menulis ulang data dari kamus tersebut.</p>
@@ -70,6 +111,7 @@ li .a{font-size:1.5rem;line-height:1.5}
   </section>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const AR = /[\u0600-\u06FF]/;
@@ -110,6 +152,7 @@ function tampil(d){
       + '<p class="big ' + (arab ? 'ar' : 'id') + '"' + (arab ? ' lang="ar"' : '') + '>' + esc(t.teks) + '</p>'
       + (t.latin ? '<p class="latin">' + esc(t.latin) + '</p>' : '')
       + (t.sumber ? '<span class="src">' + esc(t.sumber) + (t.halaman ? ', hlm. ' + esc(t.halaman) : '') + ' · via Qaamus.com</span>' : '')
+      + (t.halaman && PDF_TERSEDIA.includes(d.arah) ? '<button type="button" class="buka" data-arah="' + esc(d.arah) + '" data-hal="' + esc(t.halaman) + '">Buka hlm. ' + esc(t.halaman) + ' di PDF</button>' : '')
       + '</div>';
   }
   if(d.terkait.length){
@@ -129,9 +172,106 @@ $('f').addEventListener('submit', e => { e.preventDefault(); cari($('q').value);
 $('prev').addEventListener('click', () => cari(kini.q, kini.hal - 1));
 $('next').addEventListener('click', () => cari(kini.q, kini.hal + 1));
 $('hasil').addEventListener('click', e => {
+  const k = e.target.closest('button.buka');
+  if(k) return bukaHal(k.dataset.arah, k.dataset.hal);
   const b = e.target.closest('button[data-q]');
   if(b) cari(b.dataset.q);
 });
+
+/* ===== PEMBACA PDF (PDF.js) ===== */
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const V = {jenis:'arab-indonesia', doc:null, muat:null, buku:1, zoom:1, task:null};
+// Sumber PDF lewat Google Drive (file harus dibagikan "Siapa saja yang memiliki link").
+const DRIVE = {'arab-indonesia': '1EgT8ewehVonY2FFQjDy-4zPM7-nLcWwm'};
+// Kamus yang PDF-nya tersedia (Drive di atas, atau file lokal pdf/<nama>.pdf bila server menyajikannya).
+const PDF_TERSEDIA = ['arab-indonesia'];
+const simpan = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
+const baca = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const selisih = () => parseInt($('off').value) || 0;
+
+function tab(nama){
+  $('tab-cari').hidden = nama !== 'cari';
+  $('tab-baca').hidden = nama !== 'baca';
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === nama));
+  if(nama === 'baca') muatPdf();
+}
+
+async function muatPdf(){
+  const drive = DRIVE[V.jenis];
+  $('kontrol').hidden = !!drive;
+  $('kanvas-wrap').hidden = !!drive;
+  $('vinfo').parentElement.hidden = !!drive;
+  $('drive').hidden = !drive;
+  if(drive){
+    const src = 'https://drive.google.com/file/d/' + drive + '/preview';
+    if($('drive').getAttribute('src') !== src) $('drive').src = src;
+    $('vmsg').className = 'status';
+    $('vmsg').textContent = V.buku > 1
+      ? 'Di pembaca di bawah, buka halaman buku ' + V.buku + '. Nomor halaman PDF bisa berbeda dari nomor halaman buku.'
+      : '';
+    return;
+  }
+  if(V.doc && V.muat === V.jenis) return gambar();
+  $('vmsg').className = 'status';
+  $('vmsg').textContent = 'Memuat PDF…';
+  try{
+    V.doc = await pdfjsLib.getDocument({url:'/pdf/' + V.jenis + '.pdf', disableAutoFetch:true}).promise;
+    V.muat = V.jenis;
+    $('vmsg').textContent = '';
+    gambar();
+  }catch(e){
+    V.doc = null;
+    $('vmsg').className = 'status err';
+    $('vmsg').textContent = 'PDF untuk kamus ini belum tersedia.';
+  }
+}
+
+async function gambar(){
+  if(!V.doc) return;
+  const n = V.buku + selisih();
+  $('hal').value = V.buku;
+  if(n < 1 || n > V.doc.numPages){
+    $('vmsg').className = 'status err';
+    $('vmsg').textContent = 'Halaman ' + n + ' di luar rentang PDF (1–' + V.doc.numPages + '). Periksa nilai Selisih.';
+    return;
+  }
+  $('vmsg').textContent = '';
+  const page = await V.doc.getPage(n);
+  const lebar = $('kanvas-wrap').clientWidth - 24;
+  const dasar = page.getViewport({scale:1});
+  const skala = lebar / dasar.width * V.zoom;
+  const dpr = window.devicePixelRatio || 1;
+  const vp = page.getViewport({scale:skala * dpr});
+  const c = $('kanvas');
+  c.width = vp.width; c.height = vp.height;
+  c.style.width = (vp.width / dpr) + 'px';
+  if(V.task) V.task.cancel();
+  V.task = page.render({canvasContext:c.getContext('2d'), viewport:vp});
+  try{ await V.task.promise; }catch(e){ if(e.name !== 'RenderingCancelledException') throw e; }
+  $('vinfo').textContent = 'PDF hlm. ' + n + ' dari ' + V.doc.numPages;
+}
+
+function pilihJenis(j){
+  V.jenis = j;
+  $('jenis').value = j;
+  $('off').value = baca('off-' + j) || 0;
+}
+
+function bukaHal(arah, hal){
+  pilihJenis(arah);
+  V.buku = parseInt(hal) || 1;
+  tab('baca');
+}
+
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => tab(b.dataset.tab)));
+$('jenis').addEventListener('change', e => { pilihJenis(e.target.value); muatPdf(); });
+$('hal').addEventListener('change', e => { V.buku = Math.max(1, parseInt(e.target.value) || 1); gambar(); });
+$('vprev').addEventListener('click', () => { V.buku = Math.max(1, V.buku - 1); gambar(); });
+$('vnext').addEventListener('click', () => { V.buku++; gambar(); });
+$('zin').addEventListener('click', () => { V.zoom = Math.min(V.zoom + .25, 3); gambar(); });
+$('zout').addEventListener('click', () => { V.zoom = Math.max(V.zoom - .25, .5); gambar(); });
+$('off').addEventListener('change', () => { simpan('off-' + V.jenis, selisih()); gambar(); });
+pilihJenis(V.jenis);
 </script>
 </body>
 </html>
