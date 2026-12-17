@@ -205,7 +205,9 @@ $('hasil').addEventListener('click', e => {
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const V = {jenis:'arab-indonesia', doc:null, muat:null, buku:1, zoom:1, task:null};
 // Sumber PDF lewat Google Drive (file harus dibagikan "Siapa saja yang memiliki link").
-const DRIVE = {};
+const DRIVE = {'arab-indonesia': '1uebtwab2VOHJWSdRb-2py-282MRYB2Xe'};
+// Alamat PDF di penyimpanan eksternal (mis. Cloudflare R2). Kosongkan untuk memakai /pdf/<nama>.pdf dari server sendiri.
+const PDF_URL = {'arab-indonesia': ''};
 // Kamus yang PDF-nya tersedia (Drive di atas, atau file lokal pdf/<nama>.pdf bila server menyajikannya).
 const PDF_TERSEDIA = ['arab-indonesia'];
 const simpan = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
@@ -239,7 +241,7 @@ async function muatPdf(){
   $('vmsg').className = 'status';
   $('vmsg').textContent = 'Memuat PDF…';
   try{
-    V.doc = await pdfjsLib.getDocument({url:'/pdf/' + V.jenis + '.pdf', disableAutoFetch:true}).promise;
+    V.doc = await pdfjsLib.getDocument({url:PDF_URL[V.jenis] || '/pdf/' + V.jenis + '.pdf', disableAutoFetch:true}).promise;
     V.muat = V.jenis;
     $('vmsg').textContent = '';
     gambar();
