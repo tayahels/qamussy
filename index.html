@@ -55,6 +55,12 @@ li .a{font-size:1.5rem;line-height:1.5}
 .vbar label{color:var(--muted);font-size:.9rem}
 #kanvas-wrap{overflow:auto;max-height:80vh;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
 #kanvas{max-width:none;background:#fff}
+.stage{position:relative}
+.pg{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:68px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--ink);font-size:2rem;line-height:1;border-radius:10px;cursor:pointer;padding:0}
+.pg.kiri{left:6px}
+.pg.kanan{right:22px}
+.pg:hover:not(:disabled){background:var(--accent);color:var(--accent-ink)}
+.pg:disabled{opacity:.3;cursor:default}
 .huruf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;direction:rtl}
 .huruf button{font-family:'Amiri','Noto Naskh Arabic',serif;font-size:1.4rem;min-width:44px;height:44px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;cursor:pointer}
 .huruf button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -111,6 +117,7 @@ details.atur summary{cursor:pointer}
     </div>
     <div id="navpdf">
       <div class="huruf" id="huruf" role="group" aria-label="Pilih huruf hijaiyah"></div>
+      <p class="status" id="hurufinfo">Halaman awal tiap huruf belum diatur. Isi lewat panel “Atur halaman awal tiap huruf” di bawah.</p>
       <input id="geser" type="range" min="1" max="1" value="1" aria-label="Geser ke halaman">
       <details class="atur">
         <summary>Atur halaman awal tiap huruf</summary>
@@ -123,7 +130,11 @@ details.atur summary{cursor:pointer}
     <div class="status" id="vmsg" aria-live="polite"></div>
     <iframe id="drive" title="PDF Kamus Al-Munawwir" hidden allow="fullscreen"
       style="width:100%;height:80vh;border:1px solid var(--line);border-radius:12px;background:var(--surface)"></iframe>
-    <div id="kanvas-wrap"><canvas id="kanvas"></canvas></div>
+    <div class="stage">
+      <button type="button" class="pg kiri" id="pkiri" aria-label="Halaman sebelumnya">‹</button>
+      <div id="kanvas-wrap"><canvas id="kanvas"></canvas></div>
+      <button type="button" class="pg kanan" id="pkanan" aria-label="Halaman berikutnya">›</button>
+    </div>
     <div class="pager"><span id="vinfo"></span></div>
   </section>
 
@@ -205,7 +216,7 @@ $('hasil').addEventListener('click', e => {
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const V = {jenis:'arab-indonesia', doc:null, muat:null, buku:1, zoom:1, task:null};
 // Sumber PDF lewat Google Drive (file harus dibagikan "Siapa saja yang memiliki link").
-const DRIVE = {'arab-indonesia': '1uebtwab2VOHJWSdRb-2py-282MRYB2Xe'};
+const DRIVE = {};
 // Alamat PDF di penyimpanan eksternal (mis. Cloudflare R2). Kosongkan untuk memakai /pdf/<nama>.pdf dari server sendiri.
 const PDF_URL = {'arab-indonesia': ''};
 // Kamus yang PDF-nya tersedia (Drive di atas, atau file lokal pdf/<nama>.pdf bila server menyajikannya).
@@ -224,7 +235,7 @@ function tab(nama){
 async function muatPdf(){
   const drive = DRIVE[V.jenis];
   $('kontrol').hidden = !!drive;
-  $('kanvas-wrap').hidden = !!drive;
+  $('kanvas-wrap').parentElement.hidden = !!drive;
   $('vinfo').parentElement.hidden = !!drive;
   $('drive').hidden = !drive;
   $('navpdf').hidden = !!drive;
@@ -258,6 +269,8 @@ async function gambar(){
   $('hal').value = V.buku;
   $('geser').max = Math.max(1, V.doc.numPages - selisih());
   $('geser').value = V.buku;
+  $('pkiri').disabled = V.buku <= 1;
+  $('pkanan').disabled = V.buku + selisih() >= V.doc.numPages;
   huruf();
   if(n < 1 || n > V.doc.numPages){
     $('vmsg').className = 'status err';
@@ -280,6 +293,12 @@ async function gambar(){
   $('vinfo').textContent = 'PDF hlm. ' + n + ' dari ' + V.doc.numPages;
 }
 
+function lompat(d){
+  const maks = V.doc ? V.doc.numPages - selisih() : Infinity;
+  V.buku = Math.min(Math.max(1, V.buku + d), Math.max(1, maks));
+  gambar();
+}
+
 function pilihJenis(j){
   V.jenis = j;
   $('jenis').value = j;
@@ -295,8 +314,8 @@ function bukaHal(arah, hal){
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => tab(b.dataset.tab)));
 $('jenis').addEventListener('change', e => { pilihJenis(e.target.value); muatPdf(); });
 $('hal').addEventListener('change', e => { V.buku = Math.max(1, parseInt(e.target.value) || 1); gambar(); });
-$('vprev').addEventListener('click', () => { V.buku = Math.max(1, V.buku - 1); gambar(); });
-$('vnext').addEventListener('click', () => { V.buku++; gambar(); });
+$('vprev').addEventListener('click', () => lompat(-1));
+$('vnext').addEventListener('click', () => lompat(1));
 $('zin').addEventListener('click', () => { V.zoom = Math.min(V.zoom + .25, 3); gambar(); });
 $('zout').addEventListener('click', () => { V.zoom = Math.max(V.zoom - .25, .5); gambar(); });
 $('off').addEventListener('change', () => { simpan('off-' + V.jenis, selisih()); gambar(); });
@@ -329,6 +348,7 @@ function huruf(){
   $('huruf').innerHTML = HURUF.map(([h, n]) =>
     '<button type="button" data-h="' + h + '" title="' + n + (aw[h] ? ' (hlm. ' + aw[h] + ')' : ' (belum diatur)') + '"'
     + (aw[h] ? '' : ' disabled') + ' aria-pressed="' + (h === aktif) + '">' + h + '</button>').join('');
+  $('hurufinfo').hidden = HURUF.some(([x]) => aw[x]);
 }
 function grid(){
   const aw = awalHuruf();
@@ -371,10 +391,21 @@ $('geser').addEventListener('change', e => { V.buku = +e.target.value; gambar();
 $('jenis').addEventListener('change', () => { huruf(); grid(); });
 document.addEventListener('keydown', e => {
   if($('tab-baca').hidden || DRIVE[V.jenis] || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
-  if(e.key === 'ArrowRight' || e.key === 'PageDown'){ V.buku++; gambar(); }
-  if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ V.buku = Math.max(1, V.buku - 1); gambar(); }
+  if(e.key === 'ArrowRight' || e.key === 'PageDown') lompat(1);
+  if(e.key === 'ArrowLeft' || e.key === 'PageUp') lompat(-1);
 });
 huruf(); grid();
+if(!HURUF.some(([h]) => awalHuruf()[h])) document.querySelector('details.atur').open = true;
+
+$('pkiri').addEventListener('click', () => lompat(-1));
+$('pkanan').addEventListener('click', () => lompat(1));
+let sx = null;
+$('kanvas-wrap').addEventListener('touchstart', e => { sx = (e.touches.length === 1 && V.zoom <= 1) ? e.touches[0].clientX : null; }, {passive:true});
+$('kanvas-wrap').addEventListener('touchend', e => {
+  if(sx === null) return;
+  const dx = e.changedTouches[0].clientX - sx; sx = null;
+  if(Math.abs(dx) > 70) lompat(dx < 0 ? 1 : -1);
+}, {passive:true});
 </script>
 </body>
 </html>
