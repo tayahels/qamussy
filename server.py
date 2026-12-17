@@ -16,7 +16,7 @@ from urllib.parse import quote_plus
 
 import requests
 from bs4 import BeautifulSoup
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, Response, abort, jsonify, request, send_from_directory, stream_with_context
 
 BASE = "https://www.qaamus.com"
 HERE = Path(__file__).parent
@@ -112,6 +112,84 @@ def ambil(arah, kata, hal):
 @app.get("/")
 def index():
     return send_from_directory(HERE, "index.html")
+
+
+PDF_DIR = HERE / "pdf"
+# ID file Google Drive (bagikan "Siapa saja yang memiliki link"). Server mengunduhnya SEKALI
+# ke pdf/<jenis>.pdf, lalu menyajikannya dari disk (mendukung Range). Cocok untuk file puluhan MB.
+# Kalau file pdf/<jenis>.pdf sudah ada, file itu yang dipakai dan Drive tidak disentuh.
+PDF_DRIVE = {"arab-indonesia": "1uebtwab2VOHJWSdRb-2py-282MRYB2Xe"}
+# Alternatif: tautan unduh langsung layanan lain (mis. Dropbox ?dl=1), diteruskan tanpa disimpan.
+PDF_SUMBER = {"arab-indonesia": ""}
+PDF_ADA = {"indonesia-arab", "arab-indonesia"}
+_pdf_lock = threading.Lock()
+
+
+def pastikan_lokal(jenis):
+    """True bila pdf/<jenis>.pdf tersedia (mengunduh dari Drive sekali bila perlu)."""
+    tujuan = PDF_DIR / f"{jenis}.pdf"
+    if tujuan.exists() and tujuan.stat().st_size > 100_000:
+        return True
+    id_file = PDF_DRIVE.get(jenis)
+    if not id_file:
+        return False
+    with _pdf_lock:
+        if tujuan.exists() and tujuan.stat().st_size > 100_000:
+            return True
+        PDF_DIR.mkdir(exist_ok=True)
+        sementara = tujuan.with_suffix(".part")
+        r = requests.get("https://drive.usercontent.google.com/download",
+                         params={"id": id_file, "export": "download", "confirm": "t"},
+                         headers={"User-Agent": UA}, stream=True, timeout=60)
+        try:
+            r.raise_for_status()
+            pertama = True
+            with open(sementara, "wb") as f:
+                for potong in r.iter_content(1 << 20):
+                    if pertama:
+                        if not potong.startswith(b"%PDF"):
+                            raise ValueError("Respons Drive bukan PDF (periksa pengaturan berbagi atau kuota unduhan).")
+                        pertama = False
+                    f.write(potong)
+            sementara.replace(tujuan)
+        finally:
+            r.close()
+            if sementara.exists():
+                sementara.unlink()
+    return True
+
+
+@app.get("/pdf/<jenis>.pdf")
+def pdf(jenis):
+    if jenis not in PDF_ADA:
+        abort(404)
+    try:
+        if pastikan_lokal(jenis):
+            return send_from_directory(PDF_DIR, f"{jenis}.pdf", conditional=True)
+    except (requests.RequestException, ValueError, OSError) as e:
+        app.logger.error("Gagal menyiapkan PDF %s: %s", jenis, e)
+        abort(502)
+
+    url = PDF_SUMBER.get(jenis)
+    if not url:
+        abort(404)
+    # Server mengambil PDF dari layanan luar lalu meneruskannya ke browser (tanpa masalah CORS).
+    h = {"User-Agent": UA, "Accept-Encoding": "identity"}
+    if "Range" in request.headers:
+        h["Range"] = request.headers["Range"]
+    try:
+        up = requests.get(url, headers=h, stream=True, timeout=20)
+    except requests.RequestException:
+        abort(502)
+    if up.status_code not in (200, 206):
+        up.close()
+        abort(502)
+    kepala = {"Content-Type": "application/pdf"}
+    for k in ("Content-Length", "Content-Range", "Accept-Ranges"):
+        if k in up.headers:
+            kepala[k] = up.headers[k]
+    return Response(stream_with_context(up.iter_content(65536)),
+                    status=up.status_code, headers=kepala)
 
 
 @app.get("/api/cari")
