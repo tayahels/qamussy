@@ -75,13 +75,6 @@ li .a{font-size:1.5rem;line-height:1.5}
 .huruf button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .huruf button:disabled{opacity:.35;cursor:default}
 #geser{width:100%;margin:0 0 8px;accent-color:var(--accent)}
-details.atur{margin:4px 0 12px;color:var(--muted);font-size:.9rem}
-details.atur summary{cursor:pointer}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:8px}
-.grid label{display:flex;align-items:center;gap:6px}
-.grid .ar{font-size:1.5rem;min-width:28px;text-align:center}
-.grid input{width:72px;font:inherit;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
-#kode{width:100%;margin-top:8px;font:inherit;font-size:.8rem;padding:8px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
 @media (max-width:560px){li button{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
@@ -133,20 +126,11 @@ details.atur summary{cursor:pointer}
       <button type="button" id="vnext">Berikutnya ›</button>
       <button type="button" id="zout" aria-label="Perkecil">−</button>
       <button type="button" id="zin" aria-label="Perbesar">+</button>
-      <label title="Halaman PDF = halaman buku + selisih">Selisih <input id="off" type="number" value="0"></label>
       </span>
     </div>
     <div id="navpdf">
       <div class="huruf" id="huruf" role="group" aria-label="Pilih huruf hijaiyah"></div>
-      <p class="status" id="hurufinfo">Halaman awal tiap huruf belum diatur. Isi lewat panel “Atur halaman awal tiap huruf” di bawah.</p>
       <input id="geser" type="range" min="1" max="1" value="1" aria-label="Geser ke halaman">
-      <details class="atur">
-        <summary>Atur halaman awal tiap huruf</summary>
-        <p>Buka halaman pertama sebuah huruf di pembaca, lalu tekan “Pakai” pada huruf itu. Setelah semua terisi, tekan “Salin kode” dan tempel ke <code>HURUF_AWAL</code> di index.html agar berlaku untuk semua pengunjung.</p>
-        <div class="grid" id="grid"></div>
-        <button type="button" id="salin" class="buka" style="margin:10px 0 0">Salin kode</button>
-        <textarea id="kode" rows="3" readonly hidden aria-label="Kode HURUF_AWAL"></textarea>
-      </details>
     </div>
     <div class="status" id="vmsg" aria-live="polite"></div>
     <iframe id="drive" title="PDF Kamus Al-Munawwir" hidden allow="fullscreen"
@@ -260,9 +244,9 @@ const DRIVE = {};
 const PDF_URL = {'arab-indonesia': ''};
 // Kamus yang PDF-nya tersedia (Drive di atas, atau file lokal pdf/<nama>.pdf bila server menyajikannya).
 const PDF_TERSEDIA = ['arab-indonesia'];
-const simpan = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
-const baca = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
-const selisih = () => parseInt($('off').value) || 0;
+// Halaman PDF = halaman buku + SELISIH.
+const SELISIH = {'arab-indonesia': 0};
+const selisih = () => SELISIH[V.jenis] || 0;
 
 function tab(nama){
   $('tab-cari').hidden = nama !== 'cari';
@@ -313,7 +297,7 @@ async function gambar(){
   huruf();
   if(n < 1 || n > V.doc.numPages){
     $('vmsg').className = 'status err';
-    $('vmsg').textContent = 'Halaman ' + n + ' di luar rentang PDF (1–' + V.doc.numPages + '). Periksa nilai Selisih.';
+    $('vmsg').textContent = 'Halaman ' + n + ' di luar rentang PDF (1–' + V.doc.numPages + '). Periksa nilai SELISIH di index.html.';
     return;
   }
   $('vmsg').textContent = '';
@@ -341,7 +325,6 @@ function lompat(d){
 function pilihJenis(j){
   V.jenis = j;
   $('jenis').value = j;
-  $('off').value = baca('off-' + j) || 0;
 }
 
 function bukaHal(arah, hal){
@@ -357,26 +340,18 @@ $('vprev').addEventListener('click', () => lompat(-1));
 $('vnext').addEventListener('click', () => lompat(1));
 $('zin').addEventListener('click', () => { V.zoom = Math.min(V.zoom + .25, 3); gambar(); });
 $('zout').addEventListener('click', () => { V.zoom = Math.max(V.zoom - .25, .5); gambar(); });
-$('off').addEventListener('change', () => { simpan('off-' + V.jenis, selisih()); gambar(); });
 pilihJenis(V.jenis);
 
 /* ===== KATEGORI HURUF HIJAIYAH ===== */
 const HURUF = [['ا','Alif'],['ب','Ba'],['ت','Ta'],['ث','Tsa'],['ج','Jim'],['ح','Hha'],['خ','Kho'],['د','Dal'],['ذ','Dzal'],['ر','Ra'],['ز','Za'],['س','Sin'],['ش','Syin'],['ص','Shad'],['ض','Dhad'],['ط','Tha'],['ظ','Zha'],['ع','Ain'],['غ','Ghain'],['ف','Fa'],['ق','Qaf'],['ك','Kaf'],['ل','Lam'],['م','Mim'],['ن','Nun'],['ه','Ha'],['و','Wau'],['ي','Ya']];
-// Halaman BUKU tempat tiap huruf dimulai, mis. {'arab-indonesia': {'ا':1,'ب':95}}.
-// Boleh kosong: atur lewat panel "Atur halaman awal tiap huruf", lalu tempel hasil "Salin kode" di sini.
-const HURUF_AWAL = {'arab-indonesia': {}};
-
-function awalHuruf(){
-  let lokal = {};
-  try{ lokal = JSON.parse(baca('huruf-awal-' + V.jenis) || '{}'); }catch(e){}
-  return {...(HURUF_AWAL[V.jenis] || {}), ...lokal};
-}
-function bersihAwal(aw){
-  const b = {};
-  HURUF.forEach(([h]) => { if(+aw[h] > 0) b[h] = +aw[h]; });
-  return b;
-}
-function simpanAwal(aw){ simpan('huruf-awal-' + V.jenis, JSON.stringify(bersihAwal(aw))); }
+// Halaman BUKU tempat tiap huruf dimulai (paten, sama untuk semua pengunjung).
+const HURUF_AWAL = {'arab-indonesia': {
+  'ا':1, 'ب':53, 'ت':127, 'ث':144, 'ج':162, 'ح':229, 'خ':317,
+  'د':382, 'ذ':439, 'ر':458, 'ز':557, 'س':600, 'ش':687, 'ص':759,
+  'ض':808, 'ط':836, 'ظ':879, 'ع':886, 'غ':994, 'ف':1029, 'ق':1084,
+  'ك':1181, 'ل':1245, 'م':1304, 'ن':1374, 'ه':1482, 'و':1531, 'ي':1587
+}};
+const awalHuruf = () => HURUF_AWAL[V.jenis] || {};
 function hurufAktif(aw){
   let a = null, p = 0;
   HURUF.forEach(([h]) => { const x = +aw[h]; if(x && x <= V.buku && x >= p){ a = h; p = x; } });
@@ -384,16 +359,9 @@ function hurufAktif(aw){
 }
 function huruf(){
   const aw = awalHuruf(), aktif = hurufAktif(aw);
-  $('huruf').innerHTML = HURUF.map(([h, n]) =>
-    '<button type="button" data-h="' + h + '" title="' + n + (aw[h] ? ' (hlm. ' + aw[h] + ')' : ' (belum diatur)') + '"'
-    + (aw[h] ? '' : ' disabled') + ' aria-pressed="' + (h === aktif) + '">' + h + '</button>').join('');
-  $('hurufinfo').hidden = HURUF.some(([x]) => aw[x]);
-}
-function grid(){
-  const aw = awalHuruf();
-  $('grid').innerHTML = HURUF.map(([h, n]) =>
-    '<label><span class="ar" lang="ar">' + h + '</span><input type="number" min="1" data-h="' + h + '" value="' + (aw[h] || '') + '" aria-label="Halaman awal huruf ' + n + '">'
-    + '<button type="button" class="buka" data-pakai="' + h + '" style="margin:0;padding:2px 10px">Pakai</button></label>').join('');
+  $('huruf').innerHTML = HURUF.map(([h, n]) => aw[h]
+    ? '<button type="button" data-h="' + h + '" title="' + n + ' (hlm. ' + aw[h] + ')" aria-pressed="' + (h === aktif) + '">' + h + '</button>'
+    : '').join('');
 }
 
 $('huruf').addEventListener('click', e => {
@@ -402,39 +370,15 @@ $('huruf').addEventListener('click', e => {
   V.buku = +awalHuruf()[b.dataset.h];
   gambar();
 });
-$('grid').addEventListener('change', e => {
-  const i = e.target.closest('input[data-h]');
-  if(!i) return;
-  const aw = awalHuruf();
-  aw[i.dataset.h] = +i.value || 0;
-  simpanAwal(aw);
-  huruf();
-});
-$('grid').addEventListener('click', e => {
-  const b = e.target.closest('button[data-pakai]');
-  if(!b) return;
-  const aw = awalHuruf();
-  aw[b.dataset.pakai] = V.buku;
-  simpanAwal(aw);
-  huruf(); grid();
-});
-$('salin').addEventListener('click', async () => {
-  const kode = 'const HURUF_AWAL = ' + JSON.stringify({[V.jenis]: bersihAwal(awalHuruf())}) + ';';
-  $('kode').hidden = false;
-  $('kode').value = kode;
-  try{ await navigator.clipboard.writeText(kode); $('salin').textContent = 'Tersalin ✓'; }
-  catch(e){ $('kode').select(); $('salin').textContent = 'Salin manual dari kotak'; }
-});
 $('geser').addEventListener('input', e => { $('hal').value = e.target.value; });
 $('geser').addEventListener('change', e => { V.buku = +e.target.value; gambar(); });
-$('jenis').addEventListener('change', () => { huruf(); grid(); });
+$('jenis').addEventListener('change', huruf);
 document.addEventListener('keydown', e => {
   if($('tab-baca').hidden || DRIVE[V.jenis] || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if(e.key === 'ArrowRight' || e.key === 'PageDown') lompat(1);
   if(e.key === 'ArrowLeft' || e.key === 'PageUp') lompat(-1);
 });
-huruf(); grid();
-if(!HURUF.some(([h]) => awalHuruf()[h])) document.querySelector('details.atur').open = true;
+huruf();
 
 $('pkiri').addEventListener('click', () => lompat(-1));
 $('pkanan').addEventListener('click', () => lompat(1));
