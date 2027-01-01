@@ -3,392 +3,322 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qamusuna</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B6B64'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='38' fill='white' font-family='serif'%3E%D9%82%3C/text%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<title>Qamusuna, Kamus Arab–Indonesia | Kelompok 5</title>
+<meta name="description" content="Qamusuna: kamus online Arab–Indonesia dengan rujukan Kamus Al-Munawwir. Disusun oleh Kelompok 5.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230D6B5E'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='38' fill='white' font-family='serif'%3E%D9%82%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('qm-tema')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){}</script>
 <style>
-:root{--bg:#E9EFEE;--surface:#fff;--ink:#0F2F2D;--muted:#58726F;--accent:#1B6B64;--accent-ink:#fff;--line:#CBD8D6;--warn:#8A5A00}
-@media (prefers-color-scheme:dark){:root{--bg:#0C1D1C;--surface:#132B29;--ink:#E6F0EE;--muted:#93B0AC;--accent:#5FC2B6;--accent-ink:#06201D;--line:#25423F;--warn:#E8B64C}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Figtree',system-ui,'Segoe UI',sans-serif;line-height:1.5}
-.wrap{max-width:820px;margin:0 auto;padding:32px 20px 64px}
-h1{font-size:1.6rem;margin:0}
-.kepala{display:flex;align-items:center;gap:14px;margin-bottom:10px}
-.logo{width:60px;height:60px;flex:none}
-.kel{margin:2px 0 0;color:var(--muted);font-weight:500}
-.kelompok{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.kelompok .logo{width:48px;height:48px}
-.kelompok h3{font-size:1rem;margin:0 0 6px;color:var(--ink)}
-.anggota{display:flex;flex-wrap:wrap;gap:6px}
-.anggota span{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:2px 12px;font-size:.88rem}
-.sub{margin:0 0 20px;color:var(--muted)}
-.ar{font-family:'Amiri','Noto Naskh Arabic','Traditional Arabic',serif;direction:rtl}
-form{display:flex;gap:8px}
-.field{flex:1;display:flex;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:0 14px}
-.field{transition:border-color .15s,box-shadow .15s}
-.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
-.field input:focus,.field input:focus-visible{outline:0;box-shadow:none}
-input[type=search]::-webkit-search-cancel-button{cursor:pointer}
-input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:1.25rem;padding:14px 4px}
-button.go{border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;padding:0 22px;cursor:pointer}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.status{margin:16px 0 8px;color:var(--muted);min-height:1.5em}
-.status.err{color:var(--warn)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-bottom:16px}
-.card h2{font-size:.95rem;margin:0 0 8px;color:var(--muted);font-weight:500}
-.big{font-size:2.6rem;line-height:1.4;color:var(--accent);margin:0}
-.big.id{font-family:inherit;direction:ltr;font-size:1.5rem;font-weight:700}
-.latin{font-style:italic;color:var(--muted);margin:2px 0 10px}
-.src{display:inline-block;font-size:.85rem;border:1px solid var(--line);border-radius:6px;padding:1px 10px;color:var(--muted)}
-ul{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-li{border-bottom:1px solid var(--line)}
-li:last-child{border-bottom:0}
-li button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:12px 20px;cursor:pointer;align-items:center}
-li button:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
-li button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-li .a{font-size:1.5rem;line-height:1.5}
-.pager{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted)}
-.pager button{font:inherit;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 16px;border-radius:8px;cursor:pointer}
-.pager button:disabled{opacity:.4;cursor:default}
-.ref{margin-top:32px;font-size:.9rem;color:var(--muted)}
-.ref h3{font-size:1rem;color:var(--ink);margin:0 0 6px}
-.ref p{margin:0 0 6px}
-[hidden]{display:none!important}
-.tabs{display:flex;gap:8px;margin-bottom:16px}
-.tabs button,.vbar button,.buka{font:inherit;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 16px;border-radius:999px;cursor:pointer}
-.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.buka{margin-left:8px;font-size:.85rem;padding:2px 12px}
-.vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.vbar select,.vbar input{font:inherit;padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
-.vbar input{width:84px}
-.vbar label{color:var(--muted);font-size:.9rem}
-#kanvas-wrap{overflow:auto;max-height:80vh;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
-#kanvas{max-width:none;background:#fff}
-.stage{position:relative}
-.pg{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:68px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--ink);font-size:2rem;line-height:1;border-radius:10px;cursor:pointer;padding:0}
-.pg.kiri{left:6px}
-.pg.kanan{right:22px}
-.pg:hover:not(:disabled){background:var(--accent);color:var(--accent-ink)}
-.pg:disabled{opacity:.3;cursor:default}
-.huruf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;direction:rtl}
-.huruf button{font-family:'Amiri','Noto Naskh Arabic',serif;font-size:1.4rem;min-width:44px;height:44px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;cursor:pointer}
-.huruf button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.huruf button:disabled{opacity:.35;cursor:default}
-#geser{width:100%;margin:0 0 8px;accent-color:var(--accent)}
-@media (max-width:560px){li button{grid-template-columns:1fr;gap:2px}}
+:root{--bg:#F1F5F4;--sf:#fff;--ink:#0E1F1D;--mu:#587370;--ln:#D8E2E0;--ac:#0D6B5E;--ai:#fff;--gd:#A97B1F;--wn:#9A5B00;--sh:0 10px 30px -12px rgba(14,31,29,.25);color-scheme:light}
+:root[data-theme=dark]{--bg:#091413;--sf:#0F211F;--ink:#E6F0EE;--mu:#8BA6A2;--ln:#1D3733;--ac:#4FC3AE;--ai:#052019;--gd:#E0B65A;--wn:#E8B64C;--sh:0 10px 30px -12px rgba(0,0,0,.7)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 'Plus Jakarta Sans',system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.ar{font-family:Amiri,'Noto Naskh Arabic',serif;direction:rtl}
+.app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:14px;padding:18px 12px;background:var(--sf);border-right:1px solid var(--ln)}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 6px}
+.logo{width:44px;height:44px;flex:none}
+.brand b{display:block;font-size:1.25rem;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.brand small{color:var(--mu);font-size:.78rem}
+.nav{display:grid;gap:3px}
+.nav button,.rw button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:9px 12px;font-weight:600}
+.nav button:hover,.rw button:hover{background:color-mix(in srgb,var(--ac) 9%,transparent)}
+.nav button[aria-current]{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
+.rwh{display:flex;justify-content:space-between;align-items:center;padding:0 12px;color:var(--mu);font-size:.82rem;font-weight:600}
+.rwh button{border:0;background:none;color:var(--mu);font-size:.8rem;padding:0}
+.rwh button:hover{color:var(--ac)}
+.rw{flex:1;min-height:0;overflow:auto;display:grid;align-content:start;gap:1px}
+.rw button{font-weight:500;font-size:.9rem;padding:6px 12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rw .e{padding:6px 12px;color:var(--mu);font-size:.85rem}
+.gk{border-top:1px solid var(--ln);padding:12px 8px 0;font-size:.8rem;color:var(--mu)}
+.gk b{display:block;color:var(--ink);font-size:.95rem}
+.main{display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 28px}
+.ib{width:38px;height:38px;border:1px solid var(--ln);background:var(--sf);border-radius:10px;font-size:1.05rem;display:grid;place-items:center;padding:0}
+#menu{display:none;margin-right:auto}
+.page{width:100%;max-width:880px;margin:0 auto;padding:0 28px 24px;flex:1}
+.hero{text-align:center;padding:30px 0 24px}
+.hero h1{font-size:clamp(1.9rem,4.2vw,2.8rem);margin:0 0 10px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.hero p{margin:0 auto;max-width:500px;color:var(--mu)}
+.sb{display:flex;align-items:center;gap:8px;background:var(--sf);border:1.5px solid var(--ln);border-radius:16px;padding:7px 7px 7px 18px;box-shadow:var(--sh);transition:border-color .15s,box-shadow .15s}
+.sb:focus-within{border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 18%,transparent),var(--sh)}
+.sb input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:1.15rem;padding:10px 0}
+.md{font-size:.78rem;font-weight:600;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:999px;padding:3px 11px;white-space:nowrap}
+.go{border:0;background:var(--ac);color:var(--ai);border-radius:11px;padding:11px 24px;font-weight:700}
+.go:hover{filter:brightness(1.08)}
+.ct{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 30px}
+.chip{border:1px solid var(--ln);background:none;border-radius:999px;padding:4px 14px;font-size:.9rem}
+.chip:hover{border-color:var(--ac);color:var(--ac)}
+.st{margin:16px 2px 8px;color:var(--mu);min-height:1.4em}.st.er{color:var(--wn)}
+.en{border-top:2px solid var(--ac);padding:18px 2px 20px;margin-bottom:10px}
+.lb{font-size:.85rem;font-weight:600;color:var(--mu);margin:0 0 4px}
+.big{font-size:3.3rem;line-height:1.35;color:var(--ac);margin:0}
+.big.i{font-family:inherit;direction:ltr;font-size:1.8rem;font-weight:800;letter-spacing:-.02em}
+.lt{font-style:italic;color:var(--mu);margin:0 0 12px}
+.sr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bd{font-size:.82rem;border:1px solid var(--ln);border-radius:6px;padding:2px 10px;color:var(--mu)}
+.bo{border:1px solid var(--ac);background:none;color:var(--ac);border-radius:6px;padding:2px 12px;font-size:.82rem;font-weight:600}
+.bo:hover{background:var(--ac);color:var(--ai)}
+.ls{background:var(--sf);border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.ls button{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;border:0;background:none;text-align:left;padding:11px 20px;border-bottom:1px solid var(--ln);align-items:center}
+.ls button:last-child{border-bottom:0}
+.ls button:hover{background:color-mix(in srgb,var(--ac) 7%,transparent)}
+.ls .a{font-size:1.5rem;text-align:right}
+.pg2{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--mu)}
+.pg2 button{border:1px solid var(--ln);background:var(--sf);border-radius:8px;padding:6px 16px}
+.pg2 button:disabled{opacity:.4;cursor:default}
+.mh{padding:26px 24px 20px;text-align:center;background:var(--sf);border:1px solid var(--gd);box-shadow:inset 0 0 0 5px var(--sf),inset 0 0 0 6px color-mix(in srgb,var(--gd) 55%,transparent);border-radius:4px}
+.mh .lb{color:var(--gd)}
+.mh .t{font-size:2.2rem;line-height:2;margin:2px 0 6px}
+.mh .t button{border:0;background:none;font:inherit;color:inherit;padding:0 4px;border-radius:6px}
+.mh .t button:hover{background:color-mix(in srgb,var(--gd) 22%,transparent)}
+.mh p{margin:0}.mh .s{color:var(--mu);font-size:.82rem;margin-top:4px}
+#vc.r #hr,#vc.r #ct,#vc.r #mh{display:none}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px}
+.tb h2{margin:0 auto 0 0;font-size:1.3rem;font-weight:800;letter-spacing:-.02em}
+.tb button,.tb input{border:1px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:8px;padding:7px 13px;font:inherit}
+.tb input{width:84px}
+.hz{display:flex;gap:6px;overflow-x:auto;direction:rtl;padding:2px 0 10px;scrollbar-width:thin}
+.hz button{flex:none;min-width:42px;height:42px;border:1px solid var(--ln);background:var(--sf);border-radius:8px;font-family:Amiri,serif;font-size:1.35rem;padding:0 8px}
+.hz button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--ai)}
+#gs{width:100%;accent-color:var(--ac);margin:0 0 6px}
+.stg{position:relative}
+#kw{overflow:auto;max-height:78vh;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:12px;text-align:center;box-shadow:var(--sh)}
+#kv{background:#fff;max-width:none}
+.nv{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:42px;height:64px;border:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 92%,transparent);border-radius:10px;font-size:1.8rem;line-height:1;padding:0}
+.nv:hover:not(:disabled){background:var(--ac);color:var(--ai)}.nv:disabled{opacity:.3;cursor:default}
+#nk{left:8px}#nr{right:24px}
+.ft{margin-top:40px;padding-top:20px;border-top:1px solid var(--ln);display:grid;grid-template-columns:1fr 1fr;gap:28px;font-size:.85rem;color:var(--mu)}
+.ft h3{margin:0 0 6px;font-size:.95rem;color:var(--ink)}.ft p{margin:0 0 6px}
+.am{display:flex;flex-wrap:wrap;gap:6px}.am span{border:1px solid var(--ln);border-radius:999px;padding:2px 12px;color:var(--ink)}
+#scrim{display:none}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:fixed;left:0;top:0;width:290px;z-index:30;transform:translateX(-102%);transition:transform .2s}.side.open{transform:none;box-shadow:0 0 60px rgba(0,0,0,.4)}#menu{display:grid}.top{padding:12px 16px}.page{padding:0 16px 24px}.ft{grid-template-columns:1fr}.ls button{grid-template-columns:1fr;gap:2px}.ls .a{text-align:left}#scrim.on{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}.big{font-size:2.8rem}.mh .t{font-size:1.8rem}}
+@media(max-width:520px){.md{display:none}.go{padding:11px 16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="kepala">
-  <!-- Ganti blok <svg> ini dengan <img class="logo" src="logo.png" alt="Logo Kelompok 5"> bila punya logo sendiri -->
-  <svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Logo Kelompok 5: huruf qaf di atas buku terbuka">
-    <rect width="64" height="64" rx="14" fill="var(--accent)"/>
-    <text x="32" y="34" text-anchor="middle" font-family="Amiri,'Noto Naskh Arabic',serif" font-size="28" fill="var(--accent-ink)">ق</text>
-    <path d="M10 47C20 43 28 43 32 47C36 43 44 43 54 47V55C44 51 36 51 32 55C28 51 20 51 10 55Z" fill="var(--accent-ink)" opacity=".92"/>
-    <path d="M32 47V55" stroke="var(--accent)" stroke-width="1.5"/>
-  </svg>
-    <div>
-      <h1>Qamusuna</h1>
-      <p class="kel">kamus online arab - indonesia</p>
-    </div>
-  </header>
-  <p class="sub">Ketik kata Indonesia atau Arab. Arah terjemahan dikenali otomatis dari huruf yang diketik.</p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="var(--ac)"/><text x="32" y="34" text-anchor="middle" font-family="Amiri,serif" font-size="28" fill="var(--ai)">ق</text><path d="M10 47C20 43 28 43 32 47C36 43 44 43 54 47V55C44 51 36 51 32 55C28 51 20 51 10 55Z" fill="var(--ai)" opacity=".92"/><path d="M32 47V55" stroke="var(--ac)" stroke-width="1.5"/></symbol></svg>
 
-  <div class="tabs">
-    <button type="button" data-tab="cari" aria-pressed="true">Pencarian</button>
-    <button type="button" data-tab="baca" aria-pressed="false">Baca halaman kamus</button>
+<div class="app">
+<aside class="side" id="sd">
+  <div class="brand"><svg class="logo" role="img" aria-label="Logo Qamusuna"><use href="#lg"/></svg><div><b>Qamusuna</b><small>Kamus Arab–Indonesia</small></div></div>
+  <nav class="nav">
+    <button type="button" id="n1" data-v="cari" aria-current="page">Pencarian baru</button>
+    <button type="button" id="n2" data-v="baca">Baca halaman kamus</button>
+  </nav>
+  <div class="rwh"><span>Riwayat pencarian</span><button type="button" id="rc">Hapus</button></div>
+  <div class="rw" id="rw"></div>
+  <div class="gk"><b>Kelompok 5</b>Tim penyusun Qamusuna</div>
+</aside>
+<div id="scrim"></div>
+
+<div class="main">
+  <div class="top">
+    <button class="ib" id="menu" type="button" aria-label="Buka menu">☰</button>
+    <button class="ib" id="tm" type="button" aria-label="Ganti tema terang atau gelap">◐</button>
   </div>
+  <div class="page">
 
-  <div id="tab-cari">
-  <form id="f" role="search">
-    <div class="field"><input id="q" dir="auto" autocomplete="off" placeholder="Contoh: makan, rumah, كتاب" aria-label="Cari kata"></div>
-    <button class="go" type="submit">Cari</button>
-  </form>
-
-  <div class="status" id="status" aria-live="polite"></div>
-  <div id="hasil"></div>
-  <div class="pager" id="pager" hidden>
-    <button id="prev" type="button">Sebelumnya</button><span id="pg"></span><button id="next" type="button">Berikutnya</button>
-  </div>
-
-  </div>
-
-  <section id="tab-baca" hidden>
-    <div class="vbar">
-      <select id="jenis" aria-label="Pilih kamus">
-        <option value="indonesia-arab">Kamus Indonesia–Arab</option>
-        <option value="arab-indonesia">Qamusuna</option>
-      </select>
-      <span id="kontrol" style="display:contents">
-      <button type="button" id="vprev">‹ Sebelumnya</button>
-      <label>Hlm. buku <input id="hal" type="number" min="1" value="1"></label>
-      <button type="button" id="vnext">Berikutnya ›</button>
-      <button type="button" id="zout" aria-label="Perkecil">−</button>
-      <button type="button" id="zin" aria-label="Perbesar">+</button>
-      </span>
-    </div>
-    <div id="navpdf">
-      <div class="huruf" id="huruf" role="group" aria-label="Pilih huruf hijaiyah"></div>
-      <input id="geser" type="range" min="1" max="1" value="1" aria-label="Geser ke halaman">
-    </div>
-    <div class="status" id="vmsg" aria-live="polite"></div>
-    <iframe id="drive" title="PDF Kamus Al-Munawwir" hidden allow="fullscreen"
-      style="width:100%;height:80vh;border:1px solid var(--line);border-radius:12px;background:var(--surface)"></iframe>
-    <div class="stage">
-      <button type="button" class="pg kiri" id="pkiri" aria-label="Halaman sebelumnya">‹</button>
-      <div id="kanvas-wrap"><canvas id="kanvas"></canvas></div>
-      <button type="button" class="pg kanan" id="pkanan" aria-label="Halaman berikutnya">›</button>
-    </div>
-    <div class="pager"><span id="vinfo"></span></div>
-  </section>
-
-  <section class="ref">
-    <h3>Rujukan</h3>
-    <p>Munawwir, Ahmad Warson, dan Muhammad Fairuz. <em>Kamus Al-Munawwir Indonesia–Arab Terlengkap</em>. Isi kamus diakses melalui Qaamus.com (Javakedaton Indonesia Digital), yang menulis ulang data dari kamus tersebut.</p>
-    <p>Pengelola Qaamus.com menyatakan datanya untuk keperluan pendidikan dan tidak menjamin kebenarannya. Periksa kembali ke buku asli.</p>
-  </section>
-  <section class="kelompok" aria-label="Identitas kelompok">
-  <svg class="logo" aria-hidden="true" viewBox="0 0 64 64">
-    <rect width="64" height="64" rx="14" fill="var(--accent)"/>
-    <text x="32" y="34" text-anchor="middle" font-family="Amiri,'Noto Naskh Arabic',serif" font-size="28" fill="var(--accent-ink)">ق</text>
-    <path d="M10 47C20 43 28 43 32 47C36 43 44 43 54 47V55C44 51 36 51 32 55C28 51 20 51 10 55Z" fill="var(--accent-ink)" opacity=".92"/>
-    <path d="M32 47V55" stroke="var(--accent)" stroke-width="1.5"/>
-  </svg>
-    <div>
-      <h3>Disusun oleh Kelompok 5</h3>
-      <div class="anggota">
-        <span>Uswatul Hasanah</span>
-        <span>Alwi Luthfi</span>
-        <span>Iga Rayyan Ifabed</span>
-        <span>Uwais Al Haddad</span>
-        <span>Roudhoh Hasibuan</span>
+    <section id="vc">
+      <div class="hero" id="hr">
+        <h1>Cari makna kata, lengkap dengan rujukannya</h1>
+        <p>Terjemahan Arab–Indonesia yang bersumber dari Kamus Al-Munawwir. Arah terjemahan dikenali otomatis dari huruf yang Anda ketik.</p>
       </div>
-    </div>
-  </section>
+      <form class="sb" id="f" role="search">
+        <input id="q" dir="auto" autocomplete="off" placeholder="Ketik kata, misalnya makan atau كتاب" aria-label="Cari kata">
+        <span class="md" id="md">Indonesia ke Arab</span>
+        <button class="go" type="submit">Cari</button>
+      </form>
+      <div class="ct" id="ct"></div>
+      <div class="st" id="st" aria-live="polite"></div>
+      <div id="hs"></div>
+      <div class="pg2" id="pp" hidden><button id="pv" type="button">‹ Sebelumnya</button><span id="pn"></span><button id="nx" type="button">Berikutnya ›</button></div>
+      <section class="mh" id="mh" aria-label="Mahfudhot hari ini"></section>
+    </section>
+
+    <section id="vb" hidden>
+      <div class="tb">
+        <h2>Al-Munawwir Arab–Indonesia</h2>
+        <button id="bp" type="button" aria-label="Halaman sebelumnya">‹</button>
+        <input id="hl" type="number" min="1" value="1" aria-label="Nomor halaman buku">
+        <button id="bn" type="button" aria-label="Halaman berikutnya">›</button>
+        <button id="zo" type="button" aria-label="Perkecil">−</button>
+        <button id="zi" type="button" aria-label="Perbesar">+</button>
+      </div>
+      <div class="hz" id="hz" role="group" aria-label="Lompat ke huruf hijaiyah"></div>
+      <input id="gs" type="range" min="1" max="1" value="1" aria-label="Geser halaman">
+      <div class="st" id="vm" aria-live="polite"></div>
+      <div class="stg">
+        <button class="nv" id="nk" type="button" aria-label="Halaman sebelumnya">‹</button>
+        <div id="kw"><canvas id="kv"></canvas></div>
+        <button class="nv" id="nr" type="button" aria-label="Halaman berikutnya">›</button>
+      </div>
+      <div class="pg2"><span id="vi"></span></div>
+    </section>
+
+    <footer class="ft">
+      <div>
+        <h3>Rujukan</h3>
+        <p>Munawwir, Ahmad Warson, dan Muhammad Fairuz. <em>Kamus Al-Munawwir Arab–Indonesia Terlengkap</em> dan <em>Indonesia–Arab Terlengkap</em>. Hasil pencarian diakses melalui Qaamus.com (Javakedaton Indonesia Digital).</p>
+        <p>Data Qaamus.com bertujuan pendidikan dan tidak dijamin kebenarannya. Periksa kembali ke buku asli.</p>
+      </div>
+      <div>
+        <h3>Disusun oleh Kelompok 5</h3>
+        <div class="am"><span>Uswatul Hasanah</span><span>Alwi Luthfi</span><span>Iga Rayyan Ifabed</span><span>Uwais Al Haddad</span><span>Roudhoh Hasibuan</span></div>
+      </div>
+    </footer>
+  </div>
+</div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
-const $ = id => document.getElementById(id);
-const AR = /[\u0600-\u06FF]/;
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let kini = {q:'', hal:1, total:1};
+const $=i=>document.getElementById(i),AR=/[\u0600-\u06FF]/,TS=/[\u064B-\u065F\u0670\u0640]/g,
+esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
+ls={g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-async function cari(q, hal = 1){
-  q = q.trim();
-  if(!q) return;
-  kini = {q, hal, total:1};
-  $('q').value = q;
-  $('status').className = 'status';
-  $('status').textContent = 'Mencari…';
-  $('hasil').innerHTML = '';
-  $('pager').hidden = true;
-  try{
-    const r = await fetch('/api/cari?q=' + encodeURIComponent(q) + '&hal=' + hal);
-    const d = await r.json();
-    if(!r.ok) throw new Error(d.error || 'Terjadi kesalahan.');
-    tampil(d);
-  }catch(e){
-    $('status').className = 'status err';
-    $('status').textContent = e.message + ' Pastikan server berjalan (python server.py).';
-  }
+/* ===== Tema, menu, tampilan ===== */
+$('tm').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('qm-tema',t)}catch(e){}};
+const drawer=o=>{$('sd').classList.toggle('open',o);$('scrim').classList.toggle('on',o)};
+$('menu').onclick=()=>drawer(true);$('scrim').onclick=()=>drawer(false);
+function lihat(v){
+  $('vc').hidden=v!=='cari';$('vb').hidden=v!=='baca';
+  document.querySelectorAll('.nav button').forEach(b=>v===b.dataset.v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  drawer(false);scrollTo(0,0);if(v==='baca')muat();
 }
+function baru(){$('vc').classList.remove('r');$('q').value='';mode();st('');$('hs').innerHTML='';$('pp').hidden=true;$('q').focus()}
+$('n1').onclick=()=>{lihat('cari');baru()};$('n2').onclick=()=>lihat('baca');
 
+/* ===== Riwayat lokal ===== */
+let RW=ls.g('qm-rw')||[];
+function rwR(){$('rw').innerHTML=RW.length?RW.map(x=>'<button type="button" dir="auto" title="'+esc(x)+'" data-q="'+esc(x)+'">'+esc(x)+'</button>').join(''):'<div class="e">Belum ada pencarian.</div>'}
+function rwTambah(q){RW=[q,...RW.filter(x=>x!==q)].slice(0,15);ls.s('qm-rw',RW);rwR()}
+$('rc').onclick=()=>{RW=[];ls.s('qm-rw',RW);rwR()};
+$('rw').onclick=e=>{const b=e.target.closest('button[data-q]');if(b){lihat('cari');cari(b.dataset.q)}};
+
+/* ===== Pencarian ===== */
+let K={q:'',h:1,t:1},seq=0;
+const st=(t,e)=>{$('st').className='st'+(e?' er':'');$('st').textContent=t};
+const mode=()=>{$('md').textContent=AR.test($('q').value)?'Arab ke Indonesia':'Indonesia ke Arab'};
+$('q').oninput=mode;
+$('ct').innerHTML=['makan','rumah','belajar','كتاب','مدرسة'].map(x=>'<button type="button" class="chip" dir="auto" data-q="'+x+'">'+x+'</button>').join('');
+$('ct').onclick=e=>{const b=e.target.closest('[data-q]');if(b)cari(b.dataset.q)};
+async function cari(q,h=1){
+  q=q.trim();if(!q)return;
+  K={q,h,t:1};$('q').value=q;mode();
+  $('vc').classList.add('r');$('hs').innerHTML='';$('pp').hidden=true;
+  st('Mencari…');const my=++seq,
+  lambat=setTimeout(()=>st('Menyiapkan layanan. Server gratis bisa butuh sekitar 1 menit saat pertama dibuka.'),4000),
+  ac=new AbortController(),to=setTimeout(()=>ac.abort(),75000);
+  try{
+    const r=await fetch('/api/cari?q='+encodeURIComponent(q)+'&hal='+h,{signal:ac.signal}),d=await r.json();
+    if(my!==seq)return;if(!r.ok)throw Error(d.error||'Terjadi kesalahan.');tampil(d);
+  }catch(e){
+    if(my!==seq)return;
+    st(e.name==='AbortError'?'Permintaan terlalu lama. Coba lagi beberapa saat lagi.':e instanceof TypeError?'Tidak dapat terhubung ke layanan. Periksa koneksi internet Anda.':e.message,1);
+  }finally{clearTimeout(lambat);clearTimeout(to)}
+}
 function tampil(d){
-  const ada = d.tepat || d.terkait.length;
-  if(!ada){
-    $('status').textContent = 'Kata “' + d.q + '” tidak ditemukan. Coba ejaan lain atau bentuk dasar katanya.';
-    return;
-  }
-  $('status').textContent = '';
-  let html = '';
+  if(!d.tepat&&!d.terkait.length)return st('Kata “'+d.q+'” tidak ditemukan. Coba ejaan lain atau bentuk dasar katanya.');
+  st('');rwTambah(d.q);let h='';const ar=AR.test(d.q);
   if(d.tepat){
-    const t = d.tepat, arab = AR.test(t.teks);
-    html += '<div class="card"><h2>Terjemah yang tepat untuk “' + esc(d.q) + '”</h2>'
-      + '<p class="big ' + (arab ? 'ar' : 'id') + '"' + (arab ? ' lang="ar"' : '') + '>' + esc(t.teks) + '</p>'
-      + (t.latin ? '<p class="latin">' + esc(t.latin) + '</p>' : '')
-      + (t.sumber ? '<span class="src">' + esc(t.sumber) + (t.halaman ? ', hlm. ' + esc(t.halaman) : '') + ' · via Qaamus.com</span>' : '')
-      + (t.halaman && PDF_TERSEDIA.includes(d.arah) ? '<button type="button" class="buka" data-arah="' + esc(d.arah) + '" data-hal="' + esc(t.halaman) + '">Buka hlm. ' + esc(t.halaman) + ' di PDF</button>' : '')
-      + '</div>';
+    const t=d.tepat,a=AR.test(t.teks);
+    h+='<div class="en"><p class="lb">Terjemah yang tepat untuk “'+esc(d.q)+'”</p><p class="big '+(a?'ar" lang="ar':'i')+'">'+esc(t.teks)+'</p>'
+    +(t.latin?'<p class="lt">'+esc(t.latin)+'</p>':'')+'<div class="sr">'
+    +(t.sumber?'<span class="bd">'+esc(t.sumber)+(t.halaman?', hlm. '+esc(t.halaman):'')+', via Qaamus.com</span>':'')
+    +(t.halaman&&d.arah==='arab-indonesia'?'<button type="button" class="bo" data-b="'+esc(t.halaman)+'">Buka hlm. '+esc(t.halaman)+' di PDF</button>':'')
+    +'</div></div>';
   }
-  if(d.terkait.length){
-    html += '<ul>' + d.terkait.map(x =>
-      '<li><button type="button" data-q="' + esc(AR.test(x.id) ? x.id : x.id) + '">'
-      + '<span>' + esc(x.id) + '</span><span class="a ar" lang="ar">' + esc(x.ar) + '</span></button></li>').join('') + '</ul>';
-  }
-  $('hasil').innerHTML = html;
-  kini.total = d.total_halaman || 1;
-  $('pager').hidden = kini.total <= 1;
-  $('pg').textContent = 'Halaman ' + d.hal + ' dari ' + kini.total;
-  $('prev').disabled = d.hal <= 1;
-  $('next').disabled = d.hal >= kini.total;
+  if(d.terkait.length)h+='<p class="lb">Terjemah yang berhubungan</p><div class="ls">'+d.terkait.map(x=>'<button type="button" data-q="'+esc(ar?x.ar:x.id)+'"><span dir="auto">'+esc(x.id)+'</span><span class="a ar" lang="ar">'+esc(x.ar)+'</span></button>').join('')+'</div>';
+  $('hs').innerHTML=h;K.t=d.total_halaman||1;$('pp').hidden=K.t<=1;
+  $('pn').textContent='Halaman '+d.hal+' dari '+K.t;$('pv').disabled=d.hal<=1;$('nx').disabled=d.hal>=K.t;
 }
+$('f').onsubmit=e=>{e.preventDefault();cari($('q').value)};
+$('pv').onclick=()=>cari(K.q,K.h-1);$('nx').onclick=()=>cari(K.q,K.h+1);
+$('hs').onclick=e=>{
+  const o=e.target.closest('.bo');if(o){V.b=+o.dataset.b||1;return lihat('baca')}
+  const b=e.target.closest('button[data-q]');if(b)cari(b.dataset.q);
+};
 
-$('f').addEventListener('submit', e => { e.preventDefault(); cari($('q').value); });
-$('prev').addEventListener('click', () => cari(kini.q, kini.hal - 1));
-$('next').addEventListener('click', () => cari(kini.q, kini.hal + 1));
-$('hasil').addEventListener('click', e => {
-  const k = e.target.closest('button.buka');
-  if(k) return bukaHal(k.dataset.arah, k.dataset.hal);
-  const b = e.target.closest('button[data-q]');
-  if(b) cari(b.dataset.q);
-});
+/* ===== Mahfudhot harian ===== */
+// Periksa harakat dan terjemahan dengan buku mahfudhot yang dipakai di kelas sebelum dikumpulkan.
+const MH=[
+['الْعِلْمُ فِي الصِّغَرِ كَالنَّقْشِ عَلَى الْحَجَرِ','Ilmu di waktu kecil bagaikan ukiran di atas batu.','Mahfudhot'],
+['مَنْ جَدَّ وَجَدَ','Siapa bersungguh-sungguh, ia akan mendapatkannya.','Mahfudhot'],
+['مَنْ صَبَرَ ظَفِرَ','Siapa bersabar, ia akan beruntung.','Mahfudhot'],
+['الْوَقْتُ كَالسَّيْفِ إِنْ لَمْ تَقْطَعْهُ قَطَعَكَ','Waktu bagaikan pedang; jika tidak kamu potong, ia akan memotongmu.','Mahfudhot'],
+['الْعَقْلُ السَّلِيمُ فِي الْجِسْمِ السَّلِيمِ','Akal yang sehat ada pada tubuh yang sehat.','Mahfudhot'],
+['الصَّدِيقُ وَقْتَ الضِّيقِ','Teman sejati terlihat di waktu kesulitan.','Mahfudhot'],
+['خَيْرُ جَلِيسٍ فِي الزَّمَانِ كِتَابٌ','Sebaik-baik teman duduk sepanjang zaman adalah buku.','Syair Al-Mutanabbi'],
+['إِنَّ مَعَ الْعُسْرِ يُسْرًا','Sesungguhnya bersama kesulitan ada kemudahan.','QS. Al-Insyirah: 6'],
+['الْحَيَاءُ مِنَ الْإِيمَانِ','Malu adalah bagian dari iman.','HR. Bukhari dan Muslim'],
+['التَّكْرَارُ يُعَلِّمُ الشُّطَّارَ','Pengulangan mengajar orang-orang yang cerdik.','Mahfudhot'],
+['الدِّينُ النَّصِيحَةُ','Agama itu nasihat.','HR. Muslim'],
+['لَا تُؤَخِّرْ عَمَلَ الْيَوْمِ إِلَى الْغَدِ','Jangan menunda pekerjaan hari ini sampai esok.','Mahfudhot']];
+(()=>{
+  const n=new Date(),m=MH[Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5)%MH.length];
+  $('mh').innerHTML='<p class="lb">Mahfudhot hari ini, '+n.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+'</p>'
+  +'<div class="t ar" lang="ar">'+m[0].split(' ').map(w=>'<button type="button" data-q="'+esc(w.replace(TS,'').replace(/^ال(?=..)/,''))+'">'+esc(w)+'</button>').join(' ')+'</div>'
+  +'<p>'+esc(m[1])+'</p><p class="s">'+esc(m[2])+'. Ketuk sebuah kata untuk mencari artinya.</p>';
+  $('mh').onclick=e=>{const b=e.target.closest('[data-q]');if(b)cari(b.dataset.q)};
+})();
 
-/* ===== PEMBACA PDF (PDF.js) ===== */
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-const V = {jenis:'arab-indonesia', doc:null, muat:null, buku:1, zoom:1, task:null};
-// Sumber PDF lewat Google Drive (file harus dibagikan "Siapa saja yang memiliki link").
-const DRIVE = {};
-// Alamat PDF di penyimpanan eksternal (mis. Cloudflare R2). Kosongkan untuk memakai /pdf/<nama>.pdf dari server sendiri.
-const PDF_URL = {'arab-indonesia': ''};
-// Kamus yang PDF-nya tersedia (Drive di atas, atau file lokal pdf/<nama>.pdf bila server menyajikannya).
-const PDF_TERSEDIA = ['arab-indonesia'];
-// Halaman PDF = halaman buku + SELISIH.
-const SELISIH = {'arab-indonesia': 0};
-const selisih = () => SELISIH[V.jenis] || 0;
-
-function tab(nama){
-  $('tab-cari').hidden = nama !== 'cari';
-  $('tab-baca').hidden = nama !== 'baca';
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === nama));
-  if(nama === 'baca') muatPdf();
+/* ===== Pembaca PDF (PDF.js) ===== */
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const JENIS='arab-indonesia',PDF_URL='',   // PDF_URL: alamat PDF eksternal; kosong = /pdf/arab-indonesia.pdf dari server
+SEL=0,                                       // halaman PDF = halaman buku + SEL
+HZ='ابتثجحخدذرزسشصضطظعغفقكلمنهوي'.split(''),
+AW={'ا':1,'ب':53,'ت':127,'ث':144,'ج':162,'ح':229,'خ':317,'د':382,'ذ':439,'ر':458,'ز':557,'س':600,'ش':687,'ص':759,'ض':808,'ط':836,'ظ':879,'ع':886,'غ':994,'ف':1029,'ق':1084,'ك':1181,'ل':1245,'م':1304,'ن':1374,'ه':1482,'و':1531,'ي':1587},
+V={doc:null,b:1,z:1,task:null,tok:0},
+vm=(t,e)=>{$('vm').className='st'+(e?' er':'');$('vm').textContent=t};
+async function muat(){
+  if(V.doc)return gambar();
+  if(!window.pdfjsLib)return vm('Pembaca PDF gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.',1);
+  vm('Memuat PDF… pertama kali bisa butuh beberapa saat.');
+  try{V.doc=await pdfjsLib.getDocument({url:PDF_URL||'/pdf/'+JENIS+'.pdf',disableAutoFetch:true}).promise;vm('');gambar()}
+  catch(e){V.doc=null;vm('PDF kamus belum dapat dimuat. Coba lagi beberapa saat lagi.',1)}
 }
-
-async function muatPdf(){
-  const drive = DRIVE[V.jenis];
-  $('kontrol').hidden = !!drive;
-  $('kanvas-wrap').parentElement.hidden = !!drive;
-  $('vinfo').parentElement.hidden = !!drive;
-  $('drive').hidden = !drive;
-  $('navpdf').hidden = !!drive;
-  if(drive){
-    const src = 'https://drive.google.com/file/d/' + drive + '/preview';
-    if($('drive').getAttribute('src') !== src) $('drive').src = src;
-    $('vmsg').className = 'status';
-    $('vmsg').textContent = V.buku > 1
-      ? 'Di pembaca di bawah, buka halaman buku ' + V.buku + '. Nomor halaman PDF bisa berbeda dari nomor halaman buku.'
-      : '';
-    return;
-  }
-  if(V.doc && V.muat === V.jenis) return gambar();
-  $('vmsg').className = 'status';
-  $('vmsg').textContent = 'Memuat PDF…';
-  try{
-    V.doc = await pdfjsLib.getDocument({url:PDF_URL[V.jenis] || '/pdf/' + V.jenis + '.pdf', disableAutoFetch:true}).promise;
-    V.muat = V.jenis;
-    $('vmsg').textContent = '';
-    gambar();
-  }catch(e){
-    V.doc = null;
-    $('vmsg').className = 'status err';
-    $('vmsg').textContent = 'PDF untuk kamus ini belum tersedia.';
-  }
+function hz(){
+  const a=HZ.reduce((r,h)=>AW[h]<=V.b&&AW[h]>=(AW[r]||0)?h:r,null);
+  $('hz').innerHTML=HZ.map(h=>'<button type="button" data-h="'+h+'" aria-pressed="'+(h===a)+'">'+h+'</button>').join('');
+  const p=$('hz').querySelector('[aria-pressed=true]');if(p)p.scrollIntoView({inline:'nearest',block:'nearest'});
 }
-
 async function gambar(){
-  if(!V.doc) return;
-  const n = V.buku + selisih();
-  $('hal').value = V.buku;
-  $('geser').max = Math.max(1, V.doc.numPages - selisih());
-  $('geser').value = V.buku;
-  $('pkiri').disabled = V.buku <= 1;
-  $('pkanan').disabled = V.buku + selisih() >= V.doc.numPages;
-  huruf();
-  if(n < 1 || n > V.doc.numPages){
-    $('vmsg').className = 'status err';
-    $('vmsg').textContent = 'Halaman ' + n + ' di luar rentang PDF (1–' + V.doc.numPages + '). Periksa nilai SELISIH di index.html.';
-    return;
-  }
-  $('vmsg').textContent = '';
-  const page = await V.doc.getPage(n);
-  const lebar = $('kanvas-wrap').clientWidth - 24;
-  const dasar = page.getViewport({scale:1});
-  const skala = lebar / dasar.width * V.zoom;
-  const dpr = window.devicePixelRatio || 1;
-  const vp = page.getViewport({scale:skala * dpr});
-  const c = $('kanvas');
-  c.width = vp.width; c.height = vp.height;
-  c.style.width = (vp.width / dpr) + 'px';
-  if(V.task) V.task.cancel();
-  V.task = page.render({canvasContext:c.getContext('2d'), viewport:vp});
-  try{ await V.task.promise; }catch(e){ if(e.name !== 'RenderingCancelledException') throw e; }
-  $('vinfo').textContent = 'PDF hlm. ' + n + ' dari ' + V.doc.numPages;
+  if(!V.doc)return;
+  const n=V.b+SEL,N=V.doc.numPages,my=++V.tok;
+  $('hl').value=V.b;$('gs').max=Math.max(1,N-SEL);$('gs').value=V.b;$('nk').disabled=V.b<=1;$('nr').disabled=n>=N;hz();
+  if(n<1||n>N)return vm('Halaman '+n+' di luar rentang PDF (1–'+N+'). Periksa nilai SEL di index.html.',1);
+  vm('');const p=await V.doc.getPage(n);if(my!==V.tok)return;
+  const dpr=devicePixelRatio||1,sk=($('kw').clientWidth-24)/p.getViewport({scale:1}).width*V.z,vp=p.getViewport({scale:sk*dpr}),c=$('kv');
+  c.width=vp.width;c.height=vp.height;c.style.width=vp.width/dpr+'px';
+  if(V.task)V.task.cancel();
+  V.task=p.render({canvasContext:c.getContext('2d'),viewport:vp});
+  try{await V.task.promise}catch(e){if(e.name!=='RenderingCancelledException')throw e}
+  if(my===V.tok)$('vi').textContent='PDF hlm. '+n+' dari '+N;
 }
-
-function lompat(d){
-  const maks = V.doc ? V.doc.numPages - selisih() : Infinity;
-  V.buku = Math.min(Math.max(1, V.buku + d), Math.max(1, maks));
-  gambar();
-}
-
-function pilihJenis(j){
-  V.jenis = j;
-  $('jenis').value = j;
-}
-
-function bukaHal(arah, hal){
-  pilihJenis(arah);
-  V.buku = parseInt(hal) || 1;
-  tab('baca');
-}
-
-document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => tab(b.dataset.tab)));
-$('jenis').addEventListener('change', e => { pilihJenis(e.target.value); muatPdf(); });
-$('hal').addEventListener('change', e => { V.buku = Math.max(1, parseInt(e.target.value) || 1); gambar(); });
-$('vprev').addEventListener('click', () => lompat(-1));
-$('vnext').addEventListener('click', () => lompat(1));
-$('zin').addEventListener('click', () => { V.zoom = Math.min(V.zoom + .25, 3); gambar(); });
-$('zout').addEventListener('click', () => { V.zoom = Math.max(V.zoom - .25, .5); gambar(); });
-pilihJenis(V.jenis);
-
-/* ===== KATEGORI HURUF HIJAIYAH ===== */
-const HURUF = [['ا','Alif'],['ب','Ba'],['ت','Ta'],['ث','Tsa'],['ج','Jim'],['ح','Hha'],['خ','Kho'],['د','Dal'],['ذ','Dzal'],['ر','Ra'],['ز','Za'],['س','Sin'],['ش','Syin'],['ص','Shad'],['ض','Dhad'],['ط','Tha'],['ظ','Zha'],['ع','Ain'],['غ','Ghain'],['ف','Fa'],['ق','Qaf'],['ك','Kaf'],['ل','Lam'],['م','Mim'],['ن','Nun'],['ه','Ha'],['و','Wau'],['ي','Ya']];
-// Halaman BUKU tempat tiap huruf dimulai (paten, sama untuk semua pengunjung).
-const HURUF_AWAL = {'arab-indonesia': {
-  'ا':1, 'ب':53, 'ت':127, 'ث':144, 'ج':162, 'ح':229, 'خ':317,
-  'د':382, 'ذ':439, 'ر':458, 'ز':557, 'س':600, 'ش':687, 'ص':759,
-  'ض':808, 'ط':836, 'ظ':879, 'ع':886, 'غ':994, 'ف':1029, 'ق':1084,
-  'ك':1181, 'ل':1245, 'م':1304, 'ن':1374, 'ه':1482, 'و':1531, 'ي':1587
-}};
-const awalHuruf = () => HURUF_AWAL[V.jenis] || {};
-function hurufAktif(aw){
-  let a = null, p = 0;
-  HURUF.forEach(([h]) => { const x = +aw[h]; if(x && x <= V.buku && x >= p){ a = h; p = x; } });
-  return a;
-}
-function huruf(){
-  const aw = awalHuruf(), aktif = hurufAktif(aw);
-  $('huruf').innerHTML = HURUF.map(([h, n]) => aw[h]
-    ? '<button type="button" data-h="' + h + '" title="' + n + ' (hlm. ' + aw[h] + ')" aria-pressed="' + (h === aktif) + '">' + h + '</button>'
-    : '').join('');
-}
-
-$('huruf').addEventListener('click', e => {
-  const b = e.target.closest('button[data-h]');
-  if(!b) return;
-  V.buku = +awalHuruf()[b.dataset.h];
-  gambar();
+function lompat(d){const m=V.doc?V.doc.numPages-SEL:1e9;V.b=Math.min(Math.max(1,V.b+d),Math.max(1,m));gambar()}
+$('bp').onclick=$('nk').onclick=()=>lompat(-1);$('bn').onclick=$('nr').onclick=()=>lompat(1);
+$('zi').onclick=()=>{V.z=Math.min(V.z+.25,3);gambar()};$('zo').onclick=()=>{V.z=Math.max(V.z-.25,.5);gambar()};
+$('hl').onchange=e=>{V.b=Math.max(1,+e.target.value||1);gambar()};
+$('gs').oninput=e=>$('hl').value=e.target.value;$('gs').onchange=e=>{V.b=+e.target.value;gambar()};
+$('hz').onclick=e=>{const b=e.target.closest('[data-h]');if(b){V.b=AW[b.dataset.h];gambar()}};
+addEventListener('keydown',e=>{
+  const f=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+  if(e.key==='/'&&!f){e.preventDefault();lihat('cari');$('q').focus();return}
+  if($('vb').hidden||f)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown')lompat(1);if(e.key==='ArrowLeft'||e.key==='PageUp')lompat(-1);
 });
-$('geser').addEventListener('input', e => { $('hal').value = e.target.value; });
-$('geser').addEventListener('change', e => { V.buku = +e.target.value; gambar(); });
-$('jenis').addEventListener('change', huruf);
-document.addEventListener('keydown', e => {
-  if($('tab-baca').hidden || DRIVE[V.jenis] || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
-  if(e.key === 'ArrowRight' || e.key === 'PageDown') lompat(1);
-  if(e.key === 'ArrowLeft' || e.key === 'PageUp') lompat(-1);
-});
-huruf();
+let sx=null,rz;
+$('kw').addEventListener('touchstart',e=>{sx=e.touches.length===1&&V.z<=1?e.touches[0].clientX:null},{passive:true});
+$('kw').addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>70)lompat(dx<0?1:-1)},{passive:true});
+addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('vb').hidden)gambar()},250)});
 
-$('pkiri').addEventListener('click', () => lompat(-1));
-$('pkanan').addEventListener('click', () => lompat(1));
-let sx = null;
-$('kanvas-wrap').addEventListener('touchstart', e => { sx = (e.touches.length === 1 && V.zoom <= 1) ? e.touches[0].clientX : null; }, {passive:true});
-$('kanvas-wrap').addEventListener('touchend', e => {
-  if(sx === null) return;
-  const dx = e.changedTouches[0].clientX - sx; sx = null;
-  if(Math.abs(dx) > 70) lompat(dx < 0 ? 1 : -1);
-}, {passive:true});
+/* ===== Mulai ===== */
+mode();rwR();
+const u=new URLSearchParams(location.search).get('q');if(u)cari(u);
 </script>
 </body>
 </html>
