@@ -7,6 +7,7 @@ Cara pakai:
     python server.py --test كتاب     # uji parser (Arab -> Indonesia)
 """
 import json
+import os
 import re
 import sys
 import threading
@@ -202,11 +203,25 @@ def cari():
     if not q or len(q) > 60:
         return jsonify(error="Kata kosong atau terlalu panjang (maks. 60 karakter)."), 400
     arah = "arab-indonesia" if ARAB.search(q) else "indonesia-arab"
+    # Harakat dibuang agar pencarian "كِتَاب" dan "كتاب" sama
+    kata = re.sub(r"[\u064B-\u065F\u0670\u0640]", "", q) if arah == "arab-indonesia" else q
     try:
-        data = ambil(arah, q, hal)
+        data = ambil(arah, kata, hal)
     except requests.RequestException as e:
         return jsonify(error=f"Gagal mengambil data dari Qaamus: {e}"), 502
     return jsonify(arah=arah, q=q, hal=hal, **data)
+
+
+def _pemanasan():
+    """Unduh PDF di latar belakang saat server start, agar pembaca pertama tidak menunggu."""
+    try:
+        pastikan_lokal("arab-indonesia")
+    except Exception as e:
+        app.logger.warning("Pemanasan PDF gagal: %s", e)
+
+
+if os.environ.get("PDF_WARMUP", "1") == "1" and "--test" not in sys.argv:
+    threading.Thread(target=_pemanasan, daemon=True).start()
 
 
 if __name__ == "__main__":
